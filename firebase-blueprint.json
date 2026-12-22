@@ -1,0 +1,297 @@
+{
+  "entities": {
+    "FactorySheet": {
+      "title": "FactorySheet",
+      "description": "Metadata for a factory inventory balance sheet owned by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document identifier for the sheet."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who owns this sheet."
+        },
+        "companyName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional company name displayed in the app header and printed reports."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Arabic or bilingual title of the sheet."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Subtitle or shift/line reference."
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Factory department or production unit name."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional sheet-level notes printed in the header or footer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the sheet was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the sheet was last updated."
+        }
+      },
+      "required": ["id", "ownerId", "title", "subtitle", "department", "notes", "createdAt", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Single production part row in the factory balance sheet across all 9 manufacturing stages.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stable item document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the owner user."
+        },
+        "sheetId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent sheet document ID."
+        },
+        "order": {
+          "type": "number",
+          "description": "1-based display sort order matching the spreadsheet."
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Part code such as NH1."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Arabic part name."
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Vehicle or product model such as RT95 or VL01."
+        },
+        "shears": {
+          "type": "number",
+          "description": "Stock quantity at shears stage."
+        },
+        "pressRear1": {
+          "type": "number",
+          "description": "Stock quantity at rear presses 1 stage."
+        },
+        "pressMain": {
+          "type": "number",
+          "description": "Stock quantity at main presses stage."
+        },
+        "mid1": {
+          "type": "number",
+          "description": "Stock quantity at intermediate 1 stage."
+        },
+        "welding": {
+          "type": "number",
+          "description": "Stock quantity at welding stage."
+        },
+        "mid2": {
+          "type": "number",
+          "description": "Stock quantity at intermediate 2 stage."
+        },
+        "surface": {
+          "type": "number",
+          "description": "Stock quantity at surface treatment stage."
+        },
+        "finalAssembly": {
+          "type": "number",
+          "description": "Stock quantity at final assembly stage."
+        },
+        "finished": {
+          "type": "number",
+          "description": "Stock quantity of finished goods."
+        },
+        "dailySupply": {
+          "type": "number",
+          "description": "Remaining daily supply demand."
+        },
+        "cutDone": {
+          "type": "number",
+          "description": "Quantity cut so far on the cutting follow-up sheet."
+        },
+        "countShears": {
+          "type": "number",
+          "description": "Shop-floor count entry for shears (optional draft, null represented as -1)."
+        },
+        "countPressRear1": {
+          "type": "number",
+          "description": "Shop-floor count entry for rear presses 1."
+        },
+        "countPressMain": {
+          "type": "number",
+          "description": "Shop-floor count entry for main presses."
+        },
+        "countMid1": {
+          "type": "number",
+          "description": "Shop-floor count entry for intermediate 1."
+        },
+        "countWelding": {
+          "type": "number",
+          "description": "Shop-floor count entry for welding."
+        },
+        "countMid2": {
+          "type": "number",
+          "description": "Shop-floor count entry for intermediate 2."
+        },
+        "countSurface": {
+          "type": "number",
+          "description": "Shop-floor count entry for surface treatment."
+        },
+        "countFinalAssembly": {
+          "type": "number",
+          "description": "Shop-floor count entry for final assembly."
+        },
+        "countFinished": {
+          "type": "number",
+          "description": "Shop-floor count entry for finished product."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional row-level notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "sheetId",
+        "order",
+        "code",
+        "name",
+        "model",
+        "shears",
+        "pressRear1",
+        "pressMain",
+        "mid1",
+        "welding",
+        "mid2",
+        "surface",
+        "finalAssembly",
+        "finished",
+        "dailySupply",
+        "cutDone",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SheetSnapshot": {
+      "title": "SheetSnapshot",
+      "description": "Archived summary snapshot of factory sheet totals at a point in time.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sheetId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "totalStock": {
+          "type": "number"
+        },
+        "totalDailySupply": {
+          "type": "number"
+        },
+        "totalRequiredShears": {
+          "type": "number"
+        },
+        "totalCutDone": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "sheetId",
+        "label",
+        "note",
+        "itemCount",
+        "totalStock",
+        "totalDailySupply",
+        "totalRequiredShears",
+        "totalCutDone",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/sheets/{sheetId}": {
+      "schema": { "$ref": "#/entities/FactorySheet" },
+      "description": "Factory balance sheets owned by each authenticated user."
+    },
+    "/users/{userId}/sheets/{sheetId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Production inventory rows belonging to a specific factory sheet."
+    },
+    "/users/{userId}/sheets/{sheetId}/snapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/SheetSnapshot" },
+      "description": "Saved point-in-time balance summary snapshots for a sheet."
+    }
+  }
+}

@@ -1,0 +1,223 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUid(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidNum(val) {
+      return (val is int || val is float) && val >= -100000000 && val <= 100000000;
+    }
+
+    function isValidSheet(data, userId, sheetId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'subtitle', 'department', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'subtitle', 'department', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == sheetId
+        && isValidUid(data.ownerId) && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.subtitle is string && data.subtitle.size() <= 200
+        && data.department is string && data.department.size() <= 100
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidItem(data, userId, sheetId, itemId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'sheetId', 'order', 'code', 'name', 'model',
+          'shears', 'pressRear1', 'pressMain', 'mid1', 'welding', 'mid2',
+          'surface', 'finalAssembly', 'finished', 'dailySupply', 'cutDone',
+          'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'sheetId', 'order', 'code', 'name', 'model',
+          'shears', 'pressRear1', 'pressMain', 'mid1', 'welding', 'mid2',
+          'surface', 'finalAssembly', 'finished', 'dailySupply', 'cutDone',
+          'countShears', 'countPressRear1', 'countPressMain', 'countMid1',
+          'countWelding', 'countMid2', 'countSurface', 'countFinalAssembly',
+          'countFinished', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == itemId
+        && isValidUid(data.ownerId) && data.ownerId == userId
+        && isValidId(data.sheetId) && data.sheetId == sheetId
+        && isValidNum(data.order) && data.order >= 0 && data.order <= 100000
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.model is string && data.model.size() <= 32
+        && isValidNum(data.shears)
+        && isValidNum(data.pressRear1)
+        && isValidNum(data.pressMain)
+        && isValidNum(data.mid1)
+        && isValidNum(data.welding)
+        && isValidNum(data.mid2)
+        && isValidNum(data.surface)
+        && isValidNum(data.finalAssembly)
+        && isValidNum(data.finished)
+        && isValidNum(data.dailySupply)
+        && isValidNum(data.cutDone)
+        && (!('countShears' in data) || isValidNum(data.countShears))
+        && (!('countPressRear1' in data) || isValidNum(data.countPressRear1))
+        && (!('countPressMain' in data) || isValidNum(data.countPressMain))
+        && (!('countMid1' in data) || isValidNum(data.countMid1))
+        && (!('countWelding' in data) || isValidNum(data.countWelding))
+        && (!('countMid2' in data) || isValidNum(data.countMid2))
+        && (!('countSurface' in data) || isValidNum(data.countSurface))
+        && (!('countFinalAssembly' in data) || isValidNum(data.countFinalAssembly))
+        && (!('countFinished' in data) || isValidNum(data.countFinished))
+        && data.notes is string && data.notes.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSnapshot(data, userId, sheetId, snapshotId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'sheetId', 'label', 'note',
+          'itemCount', 'totalStock', 'totalDailySupply',
+          'totalRequiredShears', 'totalCutDone', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'sheetId', 'label', 'note',
+          'itemCount', 'totalStock', 'totalDailySupply',
+          'totalRequiredShears', 'totalCutDone', 'createdAt'
+        ])
+        && isValidId(data.id) && data.id == snapshotId
+        && isValidUid(data.ownerId) && data.ownerId == userId
+        && isValidId(data.sheetId) && data.sheetId == sheetId
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 120
+        && data.note is string && data.note.size() <= 300
+        && isValidNum(data.itemCount)
+        && isValidNum(data.totalStock)
+        && isValidNum(data.totalDailySupply)
+        && isValidNum(data.totalRequiredShears)
+        && isValidNum(data.totalCutDone)
+        && data.createdAt is timestamp;
+    }
+
+    function sheetExistsAndOwned(userId, sheetId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/sheets/$(sheetId))
+        && get(/databases/$(database)/documents/users/$(userId)/sheets/$(sheetId)).data.ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/sheets/{sheetId} {
+      allow get: if isValidUid(userId) && isValidId(sheetId) && isOwner(userId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedOwner(userId)
+        && isValidUid(userId)
+        && isValidId(sheetId)
+        && isValidSheet(incoming(), userId, sheetId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidSheet(incoming(), userId, sheetId)
+        && isVerifiedOwner(userId)
+        && isValidUid(userId)
+        && isValidId(sheetId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'department', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId)
+        && isValidUid(userId)
+        && isValidId(sheetId)
+        && existing().ownerId == request.auth.uid;
+
+      match /items/{itemId} {
+        allow get: if isValidUid(userId) && isValidId(sheetId) && isValidId(itemId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidUid(userId)
+          && isValidId(sheetId)
+          && isValidId(itemId)
+          && isValidItem(incoming(), userId, sheetId, itemId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && sheetExistsAndOwned(userId, sheetId);
+        allow update: if isValidItem(incoming(), userId, sheetId, itemId)
+          && isVerifiedOwner(userId)
+          && isValidUid(userId)
+          && isValidId(sheetId)
+          && isValidId(itemId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().sheetId == existing().sheetId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'order', 'code', 'name', 'model',
+            'shears', 'pressRear1', 'pressMain', 'mid1', 'welding', 'mid2',
+            'surface', 'finalAssembly', 'finished', 'dailySupply', 'cutDone',
+            'countShears', 'countPressRear1', 'countPressMain', 'countMid1',
+            'countWelding', 'countMid2', 'countSurface', 'countFinalAssembly',
+            'countFinished', 'notes', 'updatedAt'
+          ])
+          && sheetExistsAndOwned(userId, sheetId);
+        allow delete: if isVerifiedOwner(userId)
+          && isValidUid(userId)
+          && isValidId(sheetId)
+          && isValidId(itemId)
+          && existing().ownerId == request.auth.uid
+          && sheetExistsAndOwned(userId, sheetId);
+      }
+
+      match /snapshots/{snapshotId} {
+        allow get: if isValidUid(userId) && isValidId(sheetId) && isValidId(snapshotId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidUid(userId)
+          && isValidId(sheetId)
+          && isValidId(snapshotId)
+          && isValidSnapshot(incoming(), userId, sheetId, snapshotId)
+          && incoming().createdAt == request.time
+          && sheetExistsAndOwned(userId, sheetId);
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId)
+          && isValidUid(userId)
+          && isValidId(sheetId)
+          && isValidId(snapshotId)
+          && existing().ownerId == request.auth.uid
+          && sheetExistsAndOwned(userId, sheetId);
+      }
+    }
+  }
+}

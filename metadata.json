@@ -1,0 +1,6 @@
+{
+  "name": "رصيد المصنع",
+  "description": "نظام احترافي لإدارة رصيد المصنع ومتابعة التقطيع والجرد اليومي مع إمكانية تعديل الشيتات والطباعة الاحترافية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #f4f6f9;
+    color: #0f172a;
+    direction: rtl;
+  }
+
+  button,
+  [role="tab"],
+  select {
+    cursor: pointer;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* Crisp spreadsheet grid borders */
+.sheet-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+.sheet-table th,
+.sheet-table td {
+  border-left: 1px solid #dde3ec;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.sheet-table thead th {
+  border-bottom: 2px solid #0f1e36;
+}
+
+.sheet-table tr > th:first-child,
+.sheet-table tr > td:first-child {
+  border-right: 1px solid #dde3ec;
+}
+
+.sheet-table tbody tr:hover td {
+  background-color: #f1f5fb;
+}
+
+.sheet-table tbody tr:hover td.cell-total {
+  background-color: #dcf2de;
+}
+
+.sheet-table tbody tr:hover td.cell-supply {
+  background-color: #fdeab8;
+}
+
+.sheet-table tbody tr:hover td.cell-req {
+  background-color: #e6ecf5;
+}
+
+.sheet-table tbody tr:hover td.cell-cut {
+  background-color: #d7ecfc;
+}
+
+/* Print Stylesheet — Full-Page A4 Professional Factory Sheets */
+@page {
+  size: A4 portrait;
+  margin: 4.5mm 3.5mm 5.5mm 3.5mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-sheet-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 6.9pt !important;
+    table-layout: fixed !important;
+  }
+
+  .print-sheet-table thead {
+    display: table-header-group !important;
+  }
+
+  .print-sheet-table tfoot {
+    display: table-row-group !important;
+  }
+
+  .print-sheet-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-sheet-table th,
+  .print-sheet-table td {
+    border: 0.6pt solid #1e293b !important;
+    padding: 3.4pt 1.6pt !important;
+    color: #000000 !important;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .print-sheet-table tbody tr:nth-child(even) td {
+    background-color: #f8fafc !important;
+  }
+
+  .print-sheet-table td.print-name-cell {
+    white-space: normal !important;
+    min-width: 72pt !important;
+    text-align: right !important;
+    font-weight: 600 !important;
+  }
+
+  .print-sheet-table th {
+    background-color: #172b4d !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+  }
+
+  .print-sheet-table th.print-cut-header {
+    background-color: #2e75b6 !important;
+    color: #ffffff !important;
+  }
+
+  .print-sheet-table td.print-total-cell {
+    background-color: #e8f5e9 !important;
+    font-weight: 700 !important;
+  }
+
+  .print-sheet-table td.print-supply-cell {
+    background-color: #fef3c7 !important;
+  }
+
+  .print-sheet-table td.print-req-cell {
+    background-color: #eef2f6 !important;
+    font-weight: 600 !important;
+  }
+
+  .print-sheet-table td.print-deficit-cell {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+    font-weight: 700 !important;
+  }
+
+  .print-sheet-table tr.print-totals-row td {
+    background-color: #e2e8f0 !important;
+    font-weight: 700 !important;
+    border-top: 1.5pt solid #0f172a !important;
+  }
+
+  .print-signatures {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
